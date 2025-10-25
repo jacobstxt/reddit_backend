@@ -233,6 +233,62 @@ namespace WebAPIDB.Migrations
                     b.ToTable("AspNetUserRoles", (string)null);
                 });
 
+            modelBuilder.Entity("WebAPIDB.Data.Entities.PostEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("body");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Image")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("image");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("title");
+
+                    b.Property<long>("TopicId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("topic_id");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("Video")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("video");
+
+                    b.Property<string>("VideoUrl")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("video_url");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TopicId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("tblPost");
+                });
+
             modelBuilder.Entity("WebAPIDB.Data.Entities.TopicEntity", b =>
                 {
                     b.Property<long>("Id")
@@ -335,6 +391,25 @@ namespace WebAPIDB.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("WebAPIDB.Data.Entities.PostEntity", b =>
+                {
+                    b.HasOne("WebAPIDB.Data.Entities.TopicEntity", "Topic")
+                        .WithMany("Posts")
+                        .HasForeignKey("TopicId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("WebAPIDB.Data.Entities.Identity.UserEntity", "User")
+                        .WithMany("Posts")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Topic");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("WebAPIDB.Data.Entities.TopicEntity", b =>
                 {
                     b.HasOne("WebAPIDB.Data.Entities.TopicEntity", "Parent")
@@ -351,6 +426,8 @@ namespace WebAPIDB.Migrations
 
             modelBuilder.Entity("WebAPIDB.Data.Entities.Identity.UserEntity", b =>
                 {
+                    b.Navigation("Posts");
+
                     b.Navigation("UserLogins");
 
                     b.Navigation("UserRoles");
@@ -359,6 +436,8 @@ namespace WebAPIDB.Migrations
             modelBuilder.Entity("WebAPIDB.Data.Entities.TopicEntity", b =>
                 {
                     b.Navigation("Children");
+
+                    b.Navigation("Posts");
                 });
 #pragma warning restore 612, 618
         }
